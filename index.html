@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Dons APEPM</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; color: #333; 
+    background-image: url('fundoapp.png'); /* Substitua pelo link ou nome do arquivo */
+    background-size: auto;                /* Faz a imagem cobrir toda a tela */
+    background-position: center;           /* Centraliza a imagem */
+    background-attachment: fixed;          /* Mantém o fundo parado ao rolar a página */
+    background-repeat: no-repeat;          /* Impede que a imagem se repita */
+}
+        .container { background: rgba(255, 255, 255, 0.9); padding: 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 650px; text-align: center; backdrop-filter: blur(5px);
+      }
+        .hidden { display: none; }
+        h1 { color: #1a73e8; margin-bottom: 10px; }
+        p.intro-text { line-height: 1.6; color: #555; margin-bottom: 30px; text-align: justify; }
+        .btn { background: #1a73e8; color: white; border: none; padding: 15px 25px; border-radius: 8px; cursor: pointer; margin: 8px 0; font-size: 16px; width: 100%; transition: 0.3s; }
+        .btn:hover { background: #1557b0; }
+        .btn-download { background: #34a853; font-weight: bold; margin-top: 15px; }
+        .btn-download:hover { background: #2d8a46; }
+        .progress { margin-bottom: 25px; font-weight: bold; color: #1a73e8; }
+        .question-box h2 { font-size: 20px; margin-bottom: 30px; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+        .result-summary { text-align: left; margin-top: 30px; background: #f8f9fa; padding: 20px; border-radius: 10px; }
+        .result-summary h3 { margin-top: 0; color: #1a73e8; }
+        .gift-desc { margin-bottom: 12px; font-size: 14px; line-height: 1.4; }
+        /* Estilo para a captura da imagem */
+        #capture-area { 
+            padding: 15px; 
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
+            border: 1px solid #d1e3f8;
+            text-align: left;
+            width: 95%; /* Ajusta à largura da tela */
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        #capture-area h1 { color: #1a73e8; text-align: center; margin-bottom: 5px; }
+        .user-info { margin-bottom: 20px; 
+    color: #555; 
+    font-size: 14px;
+    line-height: 1.6; }
+        #myChart {
+        width: 95% !important;
+        height: 250px !important; /* Altura fixa para manter a legibilidade */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-section">
+        <img src="logo.png" alt="Logo" width="100">
+        <h1>Teste de Dons APEPM</h1>
+        <p class="intro-text">
+            Este teste ajuda a identificar suas inclinações naturais com base em Efésios. Responda com sinceridade o quanto cada afirmação descreve você hoje.
+            <br><br>
+            <strong>Escala de Respostas:</strong>
+            <br>• 0: Nunca | • 1: Raramente | • 2: Às Vezes | • 3: Sempre
+        </p>
+        <p class="intro-text">Insira seu nome para começar o teste:
+        <input type="text" id="user-name" placeholder="Seu nome">
+        </p>
+        <button class="btn" onclick="startQuiz()">Começar Teste</button>
+       <img src="logodistrito.png" alt="Logo" width="300">
+    </div>
+
+    <div id="quiz-section" class="hidden">
+        <div style="display: flex; justify-content: left; align-items: left;">
+        <img src="logo.png" alt="Logo" width="50">
+      </div>
+        <div class="progress">Afirmação <span id="current-idx">1</span> de 25</div>
+        <div class="question-box"><h2 id="question-text"></h2></div>
+        <div id="options">
+            <button class="btn" onclick="nextQuestion(0)">0 - Nunca</button>
+            <button class="btn" onclick="nextQuestion(1)">1 - Raramente</button>
+            <button class="btn" onclick="nextQuestion(2)">2 - Às vezes</button>
+            <button class="btn" onclick="nextQuestion(3)">3 - Sempre</button>
+         <img src="logodistrito.png" alt="Logo" width="250"> 
+      </div>
+    </div>
+
+    <div id="result-section" class="hidden">
+        <div id="capture-area">
+            <h1>Meu Perfil APEPM</h1>
+            <div class="user-info">
+                <strong>Nome:</strong> <span id="display-name"></span> | 
+                <strong>Data:</strong> <span id="display-date"></span>
+            </div>
+            <canvas id="myChart" style="margin-bottom: 20px;"></canvas> 
+           </div>
+              <div class="result-summary">
+               <h3>Resumo das áreas relacionando os dons de Efésios 4:11 com as listas de Romanos 12 e 1 Coríntios 12.</h3>
+                <div class="gift-desc"><strong>Apóstolos (Visioário)</strong> Visionários que iniciam projetos e trazem inovação.
+                  <p>
+                  <ul>
+                  <li><strong>Dons Relacionados:</strong> Liderança, Administração, Fé (para crer em projetos impossíveis).</li>
+                  <li><strong>Papel:</strong> É quem planta a semente de algo novo e organiza a estrutura para que outros trabalhem.</li>
+                  </ul>
+                  </p>
+          </div>
+                <div class="gift-desc"><strong>Profetas (Discernidor)</strong> Valorizam a verdade, justiça e discernimento.
+                   <p>
+                  <ul>
+                  <li><strong>Dons Relacionados:</strong>Profecia, Discernimento de Espíritos, Palavra de Sabedoria.</li>
+                  <li><strong>Papel:</strong>É quem traz o prumo ético e espiritual, denunciando o que está errado e confirmando o caminho certo.</li>
+                  </ul>
+                  </p>
+          </div>
+                <div class="gift-desc"><strong>Evangelistas (Mobilizador)</strong> Comunicadores entusiastas e influenciadores.
+                   <p>
+                  <ul>
+                  <li><strong>Dons Relacionados:</strong>  Exortação (no sentido de encorajar e persuadir), Fé, Milagres e Curas.</li>
+                  <li><strong>Papel:</strong> É o que contagia os outros com a mensagem e os motiva à ação.</li>
+                  </ul>
+                  </p>
+      </div>
+                <div class="gift-desc"><strong>Pastores (Cuidador)</strong> Provedores de cuidado, escuta e acolhimento.
+                   <p>
+                  <ul>
+                  <li><strong>Dons Relacionados:</strong> Misericórdia (empatia profunda), Serviço, Socorro, Hospitalidade, Exortação (no sentido de consolo e aconselhamento).</li>
+                  <li><strong>Papel:</strong> É quem garante que ninguém se sinta sozinho ou abandonado no processo.</li>
+                  </ul>
+                  </p>
+  </div>
+                <div class="gift-desc"><strong>Mestres (Instrutor)</strong> Dedicados ao ensino e à resolução eficaz.
+                   <p>
+                  <ul>
+                  <li><strong>Dons Relacionados:</strong> Ensino, Palavra de Conhecimento (estudo da Escritura), Sabedoria(aplicação prática do saber).</li>
+                  <li><strong>Papel:</strong> É quem organiza a informação para que ela seja útil e fácil de entender, evitando confusões doutrinárias.</li>
+                  </ul>
+                  </p>
+  </div>
+            </div>
+        
+        <button class="btn btn-download" onclick="downloadImage()">Baixar Meu Resultado (PNG)</button>
+        <button class="btn" style="background: #666;" onclick="location.reload()">Refazer Teste</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { t: "Nos ambientes que frequento contribuo com ideias originais e inovadoras.", cat: "Apóstolos" },
+        { t: "Sou eficiente em clarificar metas, desenvolver estratégias e dar visão.", cat: "Apóstolos" },
+        { t: "Gosto de mudanças, mesmo aquelas que trazem incômodo aos demais.", cat: "Apóstolos" },
+        { t: "Tenho vontade de iniciar um negócio ou organização do zero.", cat: "Apóstolos" },
+        { t: "As pessoas me descrevem como empreendedor.", cat: "Apóstolos" },
+        { t: "Posso avaliar com precisão as pessoas com base em primeiras impressões.", cat: "Profetas" },
+        { t: "Justiça social e ajudar os pobres e marginalizados significa muito para mim.", cat: "Profetas" },
+        { t: "Fico frustrado pela falta de fé e compreensão nos que estão ao redor.", cat: "Profetas" },
+        { t: "Gosto de falar a verdade e confrontar mesmo que provoque incômodo.", cat: "Profetas" },
+        { t: "Tenho prazer em ficar só por longos períodos para pensar e refletir.", cat: "Profetas" },
+        { t: "Quando estou apaixonado por algo, levo outros a se apaixonarem também.", cat: "Evangelistas" },
+        { t: "Pessoas com diferentes valores dizem que se sentem bem comigo.", cat: "Evangelistas" },
+        { t: "Eu gosto de contar histórias, especialmente as minhas.", cat: "Evangelistas" },
+        { t: "Tenho prazer em falar para os outros no que acredito.", cat: "Evangelistas" },
+        { t: "Por vezes, em meu entusiasmo, acabo forçando meus pontos de vista.", cat: "Evangelistas" },
+        { t: "Sou bom em escutar e compreender o que as pessoas dizem.", cat: "Pastores" },
+        { t: "Tenho facilidade em lembrar nomes ou o lugar em que conheci alguém.", cat: "Pastores" },
+        { t: "Gosto de prover um ambiente seguro, acolhedor e cuidado.", cat: "Pastores" },
+        { t: "Sou fiel em prover apoio e atenção por longos períodos.", cat: "Pastores" },
+        { t: "Me identifico com aqueles que estão sofrendo ou angustiados.", cat: "Pastores" },
+        { t: "As pessoas dizem que sou bom ao apresentar informações e ideias.", cat: "Mestres" },
+        { t: "Explico conceitos difíceis de formas diferentes até todos entenderem.", cat: "Mestres" },
+        { t: "Amo ensinar às pessoas como fazer as coisas que gosto.", cat: "Mestres" },
+        { t: "Gosto de tomar nota e prestar atenção aos detalhes do que dizem.", cat: "Mestres" },
+        { t: "Me deleito em encontrar maneiras de resolver as coisas eficazmente.", cat: "Mestres" }
+    ];
+
+    let currentQuestion = 0;
+    let scores = { "Apóstolos": 0, "Profetas": 0, "Evangelistas": 0, "Pastores": 0, "Mestres": 0 };
+
+    function startQuiz() {
+        const name = document.getElementById('user-name').value;
+        if (!name) { alert("Por favor, digite seu nome."); return; }
+        
+        document.getElementById('display-name').innerText = name;
+        document.getElementById('display-date').innerText = new Date().toLocaleDateString('pt-BR');
+        document.getElementById('start-section').classList.add('hidden');
+        document.getElementById('quiz-section').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        document.getElementById('question-text').innerText = questions[currentQuestion].t;
+        document.getElementById('current-idx').innerText = currentQuestion + 1;
+    }
+
+    function nextQuestion(points) {
+        scores[questions[currentQuestion].cat] += points;
+        currentQuestion++;
+        if (currentQuestion < questions.length) showQuestion();
+        else showResult();
+    }
+
+    function showResult() {
+        document.getElementById('quiz-section').classList.add('hidden');
+        document.getElementById('result-section').classList.remove('hidden');
+        const ctx = document.getElementById('myChart').getContext('2d');
+        const dataValues = Object.values(scores).map(v => Math.round((v / 15) * 100));
+
+        new Chart(ctx, {
+            type: 'bar',
+            plugins: [ChartDataLabels], // ATIVA O PLUGIN AQUI
+            data: {
+                labels: Object.keys(scores),
+                datasets: [{
+                    label: '% Afinidade',
+                    data: dataValues,
+                    backgroundColor: ['#4285F4', '#EA4335', '#FBBC05', '#34A853', '#9b59b6']
+                }]
+            },
+            options: { 
+              responsive: true,
+    maintainAspectRatio: false,  
+              scales: { y: { beginAtZero: true, max: 110 } },
+              plugins: {
+                legend: { display: false },
+                datalabels: { // CONFIGURAÇÃO DOS NÚMEROS
+                    anchor: 'end', // Posiciona no fim da barra
+                    align: 'top',  // Alinha acima da barra
+                    formatter: (value) => value + '%', // Adiciona o %
+                    font: { weight: 'bold', size: 14 },
+                    color: '#444'
+                }
+              },
+              animation: { onComplete: function() { window.chartFinished = true; } }
+            }
+        });
+    }
+
+    function downloadImage() {
+        const area = document.getElementById('capture-area');
+        html2canvas(area, { scale: 2 }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `Resultado_APEPM_${document.getElementById('display-name').innerText}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+</script>
+</body>
+</html>
